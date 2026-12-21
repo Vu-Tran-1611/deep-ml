@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T20:43:51.236Z",
+  "generated_at": "2026-12-21T21:06:11.012Z",
   "items": {
     "problem:14": {
       "kind": "problem",
@@ -52,6 +52,19 @@
       "last_pushed_at": "2026-12-20T20:43:50.450Z",
       "language": "python",
       "lines": 43
+    },
+    "problem:194": {
+      "kind": "problem",
+      "id": "194",
+      "title": "Implement Label Smoothing for Multi-Class Cross-Entropy",
+      "difficulty": "medium",
+      "category": "Machine Learning",
+      "url": "https://www.deep-ml.com/problems/194",
+      "path": "problems/0194-implement-label-smoothing-for-multi-class-cross-entropy",
+      "first_solved_at": "2026-12-21T21:06:10.310Z",
+      "last_pushed_at": "2026-12-21T21:06:10.310Z",
+      "language": "python",
+      "lines": 44
     }
   }
 }
