@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T16:45:29.796Z",
+  "generated_at": "2026-12-23T17:28:33.482Z",
   "items": {
     "problem:14": {
       "kind": "problem",
@@ -91,6 +91,19 @@
       "last_pushed_at": "2026-12-23T16:45:28.909Z",
       "language": "python",
       "lines": 34
+    },
+    "problem:817": {
+      "kind": "problem",
+      "id": "817",
+      "title": "Multinomial Naive Bayes Classifier",
+      "difficulty": "medium",
+      "category": "Machine Learning",
+      "url": "https://www.deep-ml.com/problems/817",
+      "path": "problems/0817-multinomial-naive-bayes-classifier",
+      "first_solved_at": "2026-12-23T17:28:32.779Z",
+      "last_pushed_at": "2026-12-23T17:28:32.779Z",
+      "language": "python",
+      "lines": 33
     }
   }
 }

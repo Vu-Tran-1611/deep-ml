@@ -2,7 +2,7 @@
 
 My machine learning practice from [Deep-ML](https://www.deep-ml.com). Every solution here was written by hand.
 
-**7** solved · 7 problems · 0 labs · 0 math · 0 intuition
+**8** solved · 8 problems · 0 labs · 0 math · 0 intuition
 
 ![Coverage](./coverage.svg)
 
@@ -17,6 +17,7 @@ My machine learning practice from [Deep-ML](https://www.deep-ml.com). Every solu
 | [Bernoulli Naive Bayes Classifier](https://www.deep-ml.com/problems/140) | medium | 2026-12-22 | [solution](problems/0140-bernoulli-naive-bayes-classifier) |
 | [Gaussian Naive Bayes Classifier](https://www.deep-ml.com/problems/261) | medium | 2026-12-23 | [solution](problems/0261-gaussian-naive-bayes-classifier) |
 | [Implement Label Smoothing for Multi-Class Cross-Entropy](https://www.deep-ml.com/problems/194) | medium | 2026-12-21 | [solution](problems/0194-implement-label-smoothing-for-multi-class-cross-entropy) |
+| [Multinomial Naive Bayes Classifier](https://www.deep-ml.com/problems/817) | medium | 2026-12-23 | [solution](problems/0817-multinomial-naive-bayes-classifier) |
 | [Train Logistic Regression with Gradient Descent](https://www.deep-ml.com/problems/106) | hard | 2026-12-20 | [solution](problems/0106-train-logistic-regression-with-gradient-descent) |
 | [Train Softmax Regression with Gradient Descent](https://www.deep-ml.com/problems/105) | hard | 2026-12-20 | [solution](problems/0105-train-softmax-regression-with-gradient-descent) |
 
