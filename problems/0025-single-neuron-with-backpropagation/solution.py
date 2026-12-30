@@ -23,7 +23,7 @@ def train_neuron(features: np.ndarray, labels: np.ndarray, initial_weights: np.n
         # (m,1) 
 
         loss = 1/(m_samples) * np.sum((y_pred - y)**2)
-        mse_values.append(np.round(loss,4))  
+        mse_values.append(round(loss,4))  
 
         # dloss/dW = dloss/dy_pred * dy_pred/dlogit * dlogit/dW
         grad_w = 2/m_samples * X.T @ ((y_pred-y) * (y_pred) * (1-y_pred))
