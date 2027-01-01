@@ -1,14 +1,10 @@
 import numpy as np
- 
-
-def layer_normalize(X,eps,gamma,beta):  
-    # X: (batch_size,seq_len,d_model)
+def layer_norm(X,gamma,beta,eps = 1e-5):
     mean = np.mean(X,keepdims=True,axis=-1) 
-    var = np.var(X,keepdims=True,axis=-1) 
+    var = np.var(X,keepdims=True,axis=-1)
 
-    normalized_X = (X - mean) / np.sqrt(var + eps)
-    
-    return gamma * normalized_X + beta 
+    normalizedX = (X-mean) / np.sqrt(var + eps) 
+    return normalizedX * gamma + beta
 
 def transformer_encoder_layer(X: np.ndarray, weights: dict, num_heads: int, eps: float = 1e-5) -> np.ndarray:
     """
@@ -23,45 +19,44 @@ def transformer_encoder_layer(X: np.ndarray, weights: dict, num_heads: int, eps:
     Returns:
         Output tensor of shape (batch_size, seq_len, d_model)
     """
-    # Your code here
-    W_q,W_k,W_v,W_o= weights["W_q"], weights["W_k"],weights["W_v"],weights["W_o"] 
-    # W: (d,d)
-    W1,b1 = weights["W1"],weights["b1"]
-    W2,b2 = weights["W2"],weights["b2"] 
-    gamma1,beta1 = weights["gamma1"],weights["beta1"]
-    gamma2,beta2 = weights["gamma2"],weights["beta2"]  
+    Wq,Wk,Wv,Wo = weights["W_q"],weights["W_k"],weights["W_v"],weights["W_o"] 
+    W1,W2,b1,b2 = weights["W1"],weights["W2"],weights["b1"],weights["b2"] 
+    gamma1,gamma2,beta1,beta2 = weights["gamma1"],weights["gamma2"],weights["beta1"],weights["beta2"]
 
+    batch,seq,d_model = X.shape 
+    head_dims = d_model // num_heads 
 
-    batch_size,seq_len,d_model = X.shape  
-    # X: (b,s,d)
-    head_dim = d_model // num_heads 
+    Q = X @ Wq
+    K = X @ Wk
+    V = X @ Wv 
+    # Q,K,V: (batch,seq,d_model) <= (batch,seq,d_model) @ (d_model,d_model)
 
-    Q = X @ W_q  
-    K = X @ W_k
-    V = X @ W_v
-    # Q,K,V: (b,s,d) <= (b,s,d) @ (d,d)  
+    Q = Q.reshape(batch,seq,num_heads,head_dims).transpose(0,2,1,3) 
+    K = K.reshape(batch,seq,num_heads,head_dims).transpose(0,2,1,3) 
+    V = V.reshape(batch,seq,num_heads,head_dims).transpose(0,2,1,3) 
+    # Q,K,V: (batch,num_heads,seq,head_dims
 
-    Q = Q.reshape(batch_size,seq_len,num_heads,head_dim).transpose(0,2,1,3)
-    K = K.reshape(batch_size,seq_len,num_heads,head_dim).transpose(0,2,1,3)
-    V = V.reshape(batch_size,seq_len,num_heads,head_dim).transpose(0,2,1,3)
-    # Q,K,V: (batch,num_heads,seq,head_dim)
+    attention_logits = (Q @ K.transpose(0,1,3,2)) / np.sqrt(head_dims)
+    # attention: (b,n,s,s) <= (b,n,s,h) @ (b,n,h,s) 
+    attention_logits = attention_logits - np.max(attention_logits,keepdims=True,axis=-1)
+    attention_scores = np.exp(attention_logits) / np.sum(np.exp(attention_logits),keepdims=True,axis=-1)
 
-    attention_logit = (Q @ K.transpose(0,1,3,2)) / np.sqrt(head_dim) 
-    # attention_logit: (b,n,s,s) <= (batch,num_heads,seq,head_dim) @ (batch,num_heads,head_dim,seq)
-    attention_logit = attention_logit - np.max(attention_logit,keepdims=True,axis=-1)
-    attention_score = np.exp(attention_logit) / np.sum(np.exp(attention_logit),keepdims=True,axis=-1)
+    contextual_vector = attention_scores @ V 
+    # contextual: (b,n,s,h) <= (b,n,s,s) @ (b,n,s,h)
 
-    contextual_vector = attention_score @ V 
-    # (b,num_heads,seq,head_dim) <= (b,n,s,s) @ (b,num_heads,seq,head_dim)
-    contextual_vector = contextual_vector.transpose(0,2,1,3).reshape(batch_size,seq_len,d_model)
-    # contextual_vector: (batch_size,seq_len,d_model)
-    contextual_vector = contextual_vector @ W_o 
-
-    normalized_vector = layer_normalize(X + contextual_vector,eps,gamma1,beta1) 
-    expanded_vector = normalized_vector @ W1 + b1  
+    contextual_vector = contextual_vector.transpose(0,2,1,3).reshape(batch,seq,-1)
+    # contextual_vector: (b,s,d) 
+    contextual_vector = contextual_vector @ Wo 
+    # contextual_vector: (b,s,d) <= (b,s,d) @ (d,d)
+    contextual_vector = layer_norm(X + contextual_vector,gamma1,beta1,eps) 
+    expanded_vector = contextual_vector @ W1 + b1 
     expanded_vector = np.maximum(expanded_vector,0) 
     compressed_vector = expanded_vector @ W2 + b2 
-    compressed_vector = layer_normalize(normalized_vector + compressed_vector,eps,gamma2,beta2) 
+    X = layer_norm(contextual_vector + compressed_vector,gamma2,beta2,eps) 
 
-    return compressed_vector
-    
+    return X
+
+
+
+
+
